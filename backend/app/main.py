@@ -1,6 +1,9 @@
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.errors import DomainError
@@ -33,3 +36,19 @@ def health():
 
 for r in (products.router, warehouses.router, inventory.router, orders.router, dashboard.router):
     app.include_router(r, prefix="/api")
+
+
+# Production: serve the built React dashboard from the same server (see Dockerfile).
+# Any non-API path returns index.html so the single-page app can handle it.
+if settings.static_dir and Path(settings.static_dir, "index.html").is_file():
+    _static = Path(settings.static_dir)
+    app.mount("/assets", StaticFiles(directory=_static / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str):
+        if path.startswith("api/"):
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+        candidate = (_static / path).resolve()
+        if path and candidate.is_file() and _static.resolve() in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(_static / "index.html")
