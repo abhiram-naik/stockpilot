@@ -4,6 +4,8 @@ An inventory and order management system: products, warehouses, per-warehouse st
 levels, an append-only stock movement ledger, and orders that deduct stock inside a
 single database transaction so stock can't be oversold, even under concurrent requests.
 
+**Live demo:** https://stockpilot-3cna.onrender.com (free hosting: the first load after a quiet period can take up to a minute)
+
 **Stack:** FastAPI · SQLAlchemy 2 · PostgreSQL 16 · Alembic · pytest · React 18 + Vite + TypeScript · GitHub Actions
 
 ![Dashboard](docs/screenshots/dashboard.png)
